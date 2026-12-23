@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "readerbench"
+version = "0.1.0"
+description = "Benchmark of vision-language page readers for the StudyBuddy PDF tutor, on public datasets"
+requires-python = ">=3.10"
+dependencies = ["pillow", "numpy", "pyyaml", "tqdm"]
+
+[project.optional-dependencies]
+data = ["datasets>=2.19", "pytesseract"]
+gemini = ["google-genai"]
+local = ["torch", "transformers>=4.50", "accelerate", "bitsandbytes", "qwen-vl-utils"]
+plots = ["matplotlib"]
+dev = ["pytest"]
+
+[project.scripts]
+readerbench = "readerbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

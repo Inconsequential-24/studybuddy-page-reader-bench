@@ -1,0 +1,47 @@
+# Public datasets. Edit hf_id / config / split here if a Hub name changes.
+# Images are NOT redistributed by this repo: they are downloaded from the Hub at build time.
+sources:
+  docvqa:
+    hf_id: lmms-lab/DocVQA
+    config: DocVQA
+    split: validation
+    weight: 0.30
+    kind: extractive      # scored with ANLS
+    license_note: "DocVQA: research use, see https://www.docvqa.org"
+  infographicvqa:
+    hf_id: lmms-lab/DocVQA
+    config: InfographicVQA
+    split: validation
+    weight: 0.20
+    kind: extractive
+    license_note: "InfographicVQA: research use, see https://www.docvqa.org"
+  chartqa:
+    hf_id: lmms-lab/ChartQA
+    config: null
+    split: test
+    weight: 0.15
+    kind: chartqa         # relaxed accuracy (5% numeric tolerance)
+    license_note: "ChartQA: GPL-3.0"
+  ai2d:
+    hf_id: lmms-lab/ai2d
+    config: null
+    split: test
+    weight: 0.20
+    kind: mc              # science diagrams, multiple choice
+    license_note: "AI2D: see dataset card"
+  scienceqa:
+    hf_id: derek-thomas/ScienceQA
+    config: null
+    split: test
+    weight: 0.15
+    kind: mc
+    license_note: "ScienceQA: CC BY-NC-SA 4.0"
+    filter: {subject: natural science, require_image: true}
+sizes:                    # number of PAGES (each page keeps up to q_max questions)
+  smoke: 20
+  small: 150
+  medium: 500
+  large: 1200
+q_max: 3
+max_side_px: 2000
+shuffle_buffer: 500

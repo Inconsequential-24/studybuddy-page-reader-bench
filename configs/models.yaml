@@ -1,0 +1,19 @@
+# Model specs. Spec strings: gemini:<model>, hf:<hub id>, mock.
+# Names for Gemini models are copied from the StudyBuddy deck: check they exist for your key.
+# price_* are USD per million tokens (null = unknown, cost column left blank).
+readers:
+  gemini-flash-a:   {spec: "gemini:gemini-3.6-flash", price_in: null, price_out: null}
+  gemini-flash-b:   {spec: "gemini:gemini-3.8-flash", price_in: null, price_out: null}
+  qwen25vl-3b:      {spec: "hf:Qwen/Qwen2.5-VL-3B-Instruct"}
+  qwen25vl-7b:      {spec: "hf:Qwen/Qwen2.5-VL-7B-Instruct", load_4bit: true}
+  gemma3-12b:       {spec: "hf:unsloth/gemma-3-12b-it-bnb-4bit"}
+answerers:
+  qwen25-7b-text:   {spec: "hf:Qwen/Qwen2.5-7B-Instruct", load_4bit: true}
+  gemini-flash-a:   {spec: "gemini:gemini-3.6-flash"}
+# Mean per-page seconds measured in the pilot (one page, mean of 3 input conditions).
+pilot_latency_s:
+  gemini-flash-a: 6.9
+  gemini-flash-b: 15.0
+  qwen25vl-3b: 46.2
+  qwen25vl-7b: 55.7
+  gemma3-12b: 208.8
