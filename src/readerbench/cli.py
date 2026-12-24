@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 from pathlib import Path
 
 from .backends import make_backend
@@ -121,6 +123,13 @@ def main(argv=None):
 
         for row in estimate(mcfg["pilot_latency_s"], args.pages, args.conditions):
             print(row)
+
+    # pyarrow (27.0.0 on macOS) can deadlock at interpreter shutdown after a streamed dataset is left
+    # part-read. The output is already written, so leave without running that teardown.
+    if argv is None and args.cmd in ("check-schemas", "build"):
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(0)
 
 
 if __name__ == "__main__":

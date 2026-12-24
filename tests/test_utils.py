@@ -35,3 +35,16 @@ def test_prompts():
     p = answer_prompt("{}", q)
     assert "A. a" in p and "B. b" in p and "letter" in p
     assert "letter" not in answer_prompt("{}", {"question": "Q", "options": None})
+
+
+def test_dataset_commands_skip_interpreter_teardown(monkeypatch):
+    from readerbench import cli
+
+    exits = []
+    monkeypatch.setattr(cli, "check_schemas", lambda cfg: None)
+    monkeypatch.setattr(cli.os, "_exit", exits.append)
+    cli.main(["check-schemas"])  # called from Python: must return normally
+    assert exits == []
+    monkeypatch.setattr("sys.argv", ["readerbench", "check-schemas"])
+    cli.main()  # called as the command line program
+    assert exits == [0]
