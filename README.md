@@ -20,6 +20,30 @@ answer **from the notes alone**:
 Scores: ANLS (DocVQA, InfographicVQA), relaxed accuracy with 5% tolerance (ChartQA), accuracy (AI2D, ScienceQA).
 Confidence intervals are 95% bootstrap intervals that resample **pages**, not questions.
 
+## Results: Qwen2.5-VL-3B, original and fine-tuned
+150 pages and 224 questions, 4-bit model on one Kaggle Tesla T4 (December 2026). The same Qwen2.5-7B-Instruct
+model answers from the notes in both cases. Scores run from 0 to 1, with 95% intervals in brackets.
+
+| Method | Original | Fine-tuned (LoRA) | Paired change |
+|---|---|---|---|
+| Notes, image + text | **0.607** (0.540 to 0.678) | 0.545 (0.478 to 0.614) | **-0.063** (-0.106 to -0.020) |
+| Notes, image only | 0.544 (0.478 to 0.609) | 0.551 (0.483 to 0.619) | +0.007 (-0.039 to 0.054) |
+| Direct answer from image | 0.813 (0.758 to 0.869) | 0.825 (0.771 to 0.877) | +0.012 (-0.026 to 0.049) |
+
+| Reading cost (294 reads) | Original | Fine-tuned (LoRA) |
+|---|---|---|
+| Time | 5.62 h | 9.33 h |
+| GPU energy | 0.367 kWh | 0.567 kWh |
+| Estimated CO2e at 0.71 kg/kWh | 261 g | 403 g |
+| Outputs cut off at 4,096 tokens (of 300) | 13 | 29 |
+
+- **Writing notes loses information.** The original model scores 0.813 directly but 0.607 through its notes. Part
+  of this gap may come from the change of answering model.
+- **Fine-tuning on short answers did not help.** Notes from image + text became worse; the other two changes are
+  within the uncertainty. Reading used 54% more GPU energy.
+- **Limits:** one model, one training configuration and one seed. The adapter was not merged into the weights,
+  which may explain part of the extra time. Energy covers the GPU only, and CO2e uses India's average grid factor.
+
 ## Data (all public, downloaded at build time, never redistributed here)
 | Source | Hub id | Split | Share |
 |---|---|---|---|
@@ -41,7 +65,7 @@ reuse (`configs/datasets.yaml`).
 Locally or on Colab:
 ```bash
 pip install -e ".[data,gemini,local,plots]" && sudo apt-get install tesseract-ocr
-python -m pytest -q                         # 18 tests, no network or GPU needed
+python -m pytest -q                         # 20 tests, no network or GPU needed
 readerbench check-schemas                   # confirm dataset names and columns still load
 readerbench build --size small              # -> data/bench
 readerbench budget --pages 150 --conditions 2
@@ -64,10 +88,9 @@ gh repo create Inconsequential-24/studybuddy-page-reader-bench --public --source
 ## Status and honest limits
 - **Tested here** (mock models, synthetic data, real Tesseract): metrics, JSON parsing, schema, dataset
   sampling and interleaving, resume and retry, scoring, reports, figures.
-- **Not tested here** (this build environment had no GPU and could not reach Hugging Face or the Gemini API):
-  the live Hugging Face loaders, `HFVLMBackend`, `HFTextBackend`, and real Gemini calls. Run
-  `readerbench check-schemas` first. If a dataset column differs, fix `normalize_row` in
-  `src/readerbench/datasets.py`. The Gemini request objects were constructed but not sent.
+- **Run on Kaggle**: the live Hugging Face loaders and the local Qwen reader and answerer, for the results above.
+- **Not scored**: hosted Gemini models, because the free tier's daily request limit was too low for the full set.
+  Gemma has not been run on this benchmark.
 - **No PDF text layer** exists in these datasets, so the `text` and `both` conditions use Tesseract OCR as a
   stand-in. That differs from the pilot's native PDF text.
 - **Contamination risk**: open models may have seen DocVQA or ChartQA training data. Validation and test
