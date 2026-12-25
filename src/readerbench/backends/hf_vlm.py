@@ -10,6 +10,13 @@ import time
 from .base import Backend, GenResult
 
 
+def pick_device_map(torch):
+    """Apple GPUs share system memory, where "auto" can spill weights to disk, so place them all on mps."""
+    if not torch.cuda.is_available() and torch.backends.mps.is_available():
+        return {"": "mps"}
+    return "auto"
+
+
 class HFVLMBackend(Backend):
     def __init__(self, model_id: str, load_4bit: bool = False, max_pixels: int | None = 1003520):
         import torch
@@ -25,7 +32,7 @@ class HFVLMBackend(Backend):
                 load_in_4bit=True, bnb_4bit_compute_dtype=torch.float16, bnb_4bit_quant_type="nf4")
         else:
             kw["torch_dtype"] = torch.float16  # T4 GPUs have no bfloat16
-        self.model = AutoModelForImageTextToText.from_pretrained(model_id, device_map="auto", **kw)
+        self.model = AutoModelForImageTextToText.from_pretrained(model_id, device_map=pick_device_map(torch), **kw)
         pkw = {}
         if max_pixels and "qwen" in model_id.lower():
             pkw["max_pixels"] = max_pixels  # caps image tokens so a T4 does not run out of memory

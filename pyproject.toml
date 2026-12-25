@@ -12,7 +12,7 @@ dependencies = ["pillow", "numpy", "pyyaml", "tqdm"]
 [project.optional-dependencies]
 data = ["datasets>=2.19", "pytesseract"]
 gemini = ["google-genai"]
-local = ["torch", "transformers>=4.50", "accelerate", "bitsandbytes", "qwen-vl-utils"]
+local = ["torch", "torchvision", "transformers>=4.50", "accelerate", "bitsandbytes", "qwen-vl-utils"]
 plots = ["matplotlib"]
 dev = ["pytest"]
 

@@ -48,3 +48,15 @@ def test_dataset_commands_skip_interpreter_teardown(monkeypatch):
     monkeypatch.setattr("sys.argv", ["readerbench", "check-schemas"])
     cli.main()  # called as the command line program
     assert exits == [0]
+
+
+def test_pick_device_map():
+    from types import SimpleNamespace as NS
+    from readerbench.backends.hf_vlm import pick_device_map
+
+    def fake(cuda, mps):
+        return NS(cuda=NS(is_available=lambda: cuda), backends=NS(mps=NS(is_available=lambda: mps)))
+
+    assert pick_device_map(fake(False, True)) == {"": "mps"}
+    assert pick_device_map(fake(True, False)) == "auto"
+    assert pick_device_map(fake(False, False)) == "auto"
